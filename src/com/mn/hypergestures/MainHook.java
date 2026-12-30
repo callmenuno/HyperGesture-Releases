@@ -39,7 +39,8 @@ public final class MainHook implements IXposedHookLoadPackage {
         }catch(Throwable t){error("Haptic unavailable; navigation unaffected",t);}
     }
 
-    @Override public void handleLoadPackage(final XC_LoadPackage.LoadPackageParam p) {
+   @Override public void handleLoadPackage(final XC_LoadPackage.LoadPackageParam p) {
+        log("HANDLE " + p.packageName + " / proc=" + p.processName);
         if ((!HOME.equals(p.packageName) && !SYS.equals(p.packageName))
                 || !p.packageName.equals(p.processName)) return;
         if (Build.VERSION.SDK_INT != 37) { log("SKIP unsupported Android SDK " + Build.VERSION.SDK_INT); return; }
@@ -50,7 +51,7 @@ public final class MainHook implements IXposedHookLoadPackage {
                 Context c = (Context) param.args[0];
                 try {
                     long version = c.getPackageManager().getPackageInfo(p.packageName, 0).getLongVersionCode();
-                    long expected = HOME.equals(p.packageName) ? 601052343L : 202408080L;
+                    long expected = HOME.equals(p.packageName) ? 601052343L : 202400000L;
                     if (version != expected) { log("WARN version mismatch " + p.packageName + " " + version + " (trying anyway)"); }
                     if (HOME.equals(p.packageName)) installHome(p.classLoader);
                     else installSystemUi(p.classLoader);

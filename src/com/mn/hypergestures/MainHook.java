@@ -42,7 +42,7 @@ public final class MainHook implements IXposedHookLoadPackage {
     @Override public void handleLoadPackage(final XC_LoadPackage.LoadPackageParam p) {
         if ((!HOME.equals(p.packageName) && !SYS.equals(p.packageName))
                 || !p.packageName.equals(p.processName)) return;
-        if (Build.VERSION.SDK_INT != 35) { log("SKIP unsupported Android SDK " + Build.VERSION.SDK_INT); return; }
+        if (Build.VERSION.SDK_INT != 37) { log("SKIP unsupported Android SDK " + Build.VERSION.SDK_INT); return; }
         XposedHelpers.findAndHookMethod(Application.class, "attach", Context.class, new XC_MethodHook() {
             @Override protected void afterHookedMethod(MethodHookParam param) {
                 if (installed) return;
@@ -51,7 +51,7 @@ public final class MainHook implements IXposedHookLoadPackage {
                 try {
                     long version = c.getPackageManager().getPackageInfo(p.packageName, 0).getLongVersionCode();
                     long expected = HOME.equals(p.packageName) ? 601052343L : 202408080L;
-                    if (version != expected) { log("SKIP version mismatch " + p.packageName + " " + version); return; }
+                    if (version != expected) { log("WARN version mismatch " + p.packageName + " " + version + " (trying anyway)"); }
                     if (HOME.equals(p.packageName)) installHome(p.classLoader);
                     else installSystemUi(p.classLoader);
                 } catch (Throwable t) { error("INSTALL FAILED " + p.packageName, t); }

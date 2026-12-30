@@ -59,23 +59,27 @@ public final class MainHook implements IXposedHookLoadPackage {
         });
     }
 
-    private void installSystemUi(ClassLoader cl) throws Throwable {
-        Class<?> owner = XposedHelpers.findClass("com.android.systemui.assist.PhoneStateMonitorController", cl);
-        // Verified against the uploaded APK: this method only resets force_fsg_nav_bar for a non-stock HOME.
-        XposedHelpers.findAndHookMethod(owner, "onDefaultHomeChanged", ComponentName.class, new XC_MethodHook() {
-            @Override protected void beforeHookedMethod(MethodHookParam p) {
-                try {
-                    ComponentName home = (ComponentName) p.args[0];
-                    List<?> stock = (List<?>) XposedHelpers.getStaticObjectField(owner, "MIUI_HOME_PKG_NAME_LIST");
-                    if (home != null && !stock.contains(home.getPackageName())
-                            && XposedHelpers.getBooleanField(p.thisObject, "mFullscreenGesture")) {
-                        p.setResult(null);
-                        log("SystemUI: preserved gesture mode for " + home.getPackageName());
-                    }
-                } catch (Throwable t) { error("SystemUI guard; using original", t); }
-            }
-        });
-        log("READY SystemUI onDefaultHomeChanged guard");
+  private void installSystemUi(ClassLoader cl) throws Throwable {
+        try {
+            Class<?> owner = XposedHelpers.findClass("com.android.systemui.assist.PhoneStateMonitorController", cl);
+            // Verified against the uploaded APK: this method only resets force_fsg_nav_bar for a non-stock HOME.
+            XposedHelpers.findAndHookMethod(owner, "onDefaultHomeChanged", ComponentName.class, new XC_MethodHook() {
+                @Override protected void beforeHookedMethod(MethodHookParam p) {
+                    try {
+                        ComponentName home = (ComponentName) p.args[0];
+                        List<?> stock = (List<?>) XposedHelpers.getStaticObjectField(owner, "MIUI_HOME_PKG_NAME_LIST");
+                        if (home != null && !stock.contains(home.getPackageName())
+                                && XposedHelpers.getBooleanField(p.thisObject, "mFullscreenGesture")) {
+                            p.setResult(null);
+                            log("SystemUI: preserved gesture mode for " + home.getPackageName());
+                        }
+                    } catch (Throwable t) { error("SystemUI guard; using original", t); }
+                }
+            });
+            log("READY SystemUI onDefaultHomeChanged guard");
+        } catch (Throwable t) {
+            log("SKIP PhoneStateMonitorController: " + t);
+        }
     }
 
     private void installHome(ClassLoader cl) throws Throwable {

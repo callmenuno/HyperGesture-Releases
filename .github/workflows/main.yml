@@ -19,16 +19,13 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Build Debug APK
-        run: |
-          if [ -f "./gradlew" ]; then
-            chmod +x gradlew
-            ./gradlew assembleDebug
-          else
-            echo "Geen gradlew gevonden in de rootmap. Structuur van deze repo:"
-            ls -la
-            exit 1
-          fi
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Build APK with build.py
+        run: python3 build.py
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

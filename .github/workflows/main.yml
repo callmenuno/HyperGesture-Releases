@@ -24,8 +24,22 @@ jobs:
         with:
           python-version: '3.x'
 
-      - name: Build APK with build.py
-        run: python3 build.py
+      - name: Download Xposed API and build APK
+        run: |
+          mkdir -p libs
+          curl -sSL -o libs/api-82.jar "https://api.xposed.info/files/api-82.jar" || \
+          curl -sSL -o libs/api-82.jar "https://repo1.maven.org/maven2/de/robv/android/xposed/api/82/api-82.jar"
+
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          ANDROID_JAR=$(ls "$ANDROID_HOME"/platforms/android-*/android.jar | sort -V | tail -n 1)
+
+          echo "Using build-tools: $BUILD_TOOLS"
+          echo "Using android.jar: $ANDROID_JAR"
+
+          python3 build.py \
+            --build-tools "$BUILD_TOOLS" \
+            --android-jar "$ANDROID_JAR" \
+            --xposed-api "libs/api-82.jar"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
